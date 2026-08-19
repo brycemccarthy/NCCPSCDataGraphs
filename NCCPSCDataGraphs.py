@@ -90,6 +90,8 @@ is available, the script falls back to a plain text prompt.)
 import subprocess
 import sys
 
+from cycler import V
+
 def install_requirements():
     try:
         print("Checking and installing project dependencies...")
@@ -114,6 +116,7 @@ import pandas as pd
 import matplotlib
 import circlify
 import time
+import random
 import geopandas as gpd
 from shapely.geometry import box
 
@@ -192,9 +195,15 @@ STOPWORDS = _ARTICLES | _PREPOSITIONS | _CONJUNCTIONS | _PRONOUNS | _AUXILIARYVE
 AI_SUMMARIES_ENABLED = True
 _gemini_client = None
 _summary_cache = {}                          #Potentially change usage here to allow persistent storage of summaries across runs.***
-#AI_SUMMARY_MODEL = "gemini-3.5-flash-lite"  #Run lite model for testing or if 3.6-flash is out of requests.
-AI_SUMMARY_MODEL = "gemini-3.6-flash"       #Run 3.6-flash once per day as official model for report.
+AI_SUMMARY_MODEL = "gemini-3.5-flash-lite"  #Run lite model for testing or if 3.6-flash is out of requests.
+#AI_SUMMARY_MODEL = "gemini-3.6-flash"       #Run 3.6-flash once per day as official model for report.
 AI_SUMMARY_MAX_RESPONSES = 200
+if AI_SUMMARY_MODEL == "gemini-3.6-flash":   
+    MAX_RETRIES=5                            #Max number of re-requests of individual prompt to Gemini API.
+    MAX_CALL_ATTEMPTS=20                         #Max number of total Gemini API calls per script run.
+else:
+    MAX_RETRIES=10 
+    MAX_CALL_ATTEMPTS=500
 
 #Zip Code Map Settings
 #Census TIGER/Line ZCTA5 national boundary shapefile (read directly as a zipped shapefile over HTTP via GDAL's /vsizip+curl support).
@@ -633,15 +642,28 @@ def plot_open_ended_wordcloud(ax, df, question, top_n=WORD_CLOUD_TOP_N):
         ax.text(x, y, label, ha="center", va="center", fontsize=fontsize)
 
 
-def summarize_open_ended(question_text: str, responses: list) -> str:
+def summarize_open_ended(question_text: str, responses: list, max_retries=MAX_RETRIES) -> str:
     """Returns Gemini AI summary of the responses to an Open-Ended question. (Open-Ended)"""
+    #Global Variables
+    global MAX_RETRIES
+    global MAX_CALL_ATTEMPTS
+    
     #Function Logical Gates
     if not AI_SUMMARIES_ENABLED:
         return "(AI summaries are turned off -- set AI_SUMMARIES_ENABLED = True to enable.)"
     if not responses:
         return "No responses to summarize."
+    if MAX_CALL_ATTEMPTS <= 0:
+        summary = f"(Maximum number of API calls reached. Switch APIs or try calling again tomorrow.)"
+        return summary
     if question_text in _summary_cache:
         return _summary_cache[question_text]
+
+    #Gate Response Rate to Avoid Exceeding Free-tier Limits
+    if AI_SUMMARY_MODEL == "gemini-3.6-flash":
+        time.sleep(15)
+    else:
+        time.sleep(4.5)
 
     #Check for Gemini API Key and SDK
     if genai is None:
@@ -652,12 +674,6 @@ def summarize_open_ended(question_text: str, responses: list) -> str:
     client = _get_gemini_client()
     if client is None:
         return "(AI summary unavailable -- could not initialize the Gemini client. Check your GEMINI_API_KEY.)"
-
-    #Gate Response Rate to Avoid Exceeding Free-tier Limits
-    if AI_SUMMARY_MODEL == "gemini-3.6-flash":
-        time.sleep(15)
-    else:
-        time.sleep(4.5)
     
     #Prompt
     sample = responses[:AI_SUMMARY_MAX_RESPONSES]
@@ -674,16 +690,26 @@ def summarize_open_ended(question_text: str, responses: list) -> str:
     )
 
     #Generate Gemini Summary
-    try:
-        response = client.models.generate_content(
-            model=AI_SUMMARY_MODEL,
-            contents=prompt,
-        )
-        summary = (response.text or "").strip()
-        if not summary:
-            summary = "(AI summary came back empty.)"
-    except Exception as exc:
-        summary = f"(AI summary failed: {exc})"
+    for attempt in range(max_retries):
+        try:
+            MAX_CALL_ATTEMPTS -= 1
+            response = client.models.generate_content(
+                model=AI_SUMMARY_MODEL,
+                contents=prompt,
+            )
+            summary = (response.text or "").strip()
+            if not summary:
+                summary = "(AI summary came back empty.)"
+        except genai.errors.ServerError:
+            if attempt == max_retries -1:
+                summary = f"(Maximum number of API calls reached. Switch APIs or try calling again tomorrow.)"
+                break
+            MAX_RETRIES -= 1
+            wait = (2 ** attempt) + random.uniform(0, 1)
+            time.sleep(wait)
+        except Exception as exc:
+            summary = f"(AI summary failed: {exc})"
+            break
 
     _summary_cache[question_text] = summary
     return summary
