@@ -1,0 +1,8 @@
+numpy
+pandas
+matplotlib
+circlify
+shapely
+geopandas
+google-genai
+python-dotenv
