@@ -30,15 +30,15 @@ The EXCEL file requires the following:
                             Timestamp	        Don't analyze
                             Scale	            Histogram of 1-5 Ranks
                             Open-Ended	        Don't analyze
-                            Multiple Choice	    Response Frequency Histogram
+                            Multiple Choice	Response Frequency Histogram
                             Top 5	            Response Frequency Histogram of Top 5 in List
                             Top 5 (Other)	    If Other Selected in Top 5, replace Other Text with this.
                             Choose 10	        Response Frequency Histogram
                             Ignore	            Ignore
                             Choose 3	        Response Frequency Histogram
-                            Boolean	            Histogram
+                            Boolean	        Histogram
                             Zip Code	        Greater Boston Map with Frequency Shading
-                            Integer	            Histogram
+                            Integer         Histogram
                             Name	            Don't analyze
                             Email	            Don't analyze
                             Reach Out	        Don't analyze
