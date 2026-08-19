@@ -36,9 +36,9 @@ The EXCEL file requires the following:
                             Choose 10	        Response Frequency Histogram
                             Ignore	            Ignore
                             Choose 3	        Response Frequency Histogram
-                            Boolean	       Histogram
+                            Boolean	        Histogram
                             Zip Code	        Greater Boston Map with Frequency Shading
-                            Integer             Histogram
+                            Integer            Histogram
                             Name	            Don't analyze
                             Email	            Don't analyze
                             Reach Out	        Don't analyze
