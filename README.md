@@ -14,9 +14,9 @@ The EXCEL file requires the following:
                              Must be defined for each column in order for analysis to be performed.
 
                             Column     Question Type	Grouping	Scale Label
-                            A	        ID	        None	        N/A
-                            B	        ID	        None	        N/A
-                            C	        Timestamp	None	        N/A
+                            A	        ID	            None	    N/A
+                            B	        ID	            None	    N/A
+                            C	        Timestamp	    None	    N/A
                             D	        Scale	        Who We Are	1-Strongly Disagree | 3-Neutral | 5-Strongly Agree
                             E	        Scale	        Who We Are	1-Strongly Disagree | 3-Neutral | 5-Strongly Agree
                             F	        Scale	        Who We Are	1-Strongly Disagree | 3-Neutral | 5-Strongly Agree
@@ -25,22 +25,22 @@ The EXCEL file requires the following:
 3. "Analysis Directions"  -> Maps each Question Type to the graphing method that should be used.
                              This dictionary must be included as below - script doesn't support additional analysis types.
 
-                            Question Type	Analysis
+                            Question Type	    Analysis
                             ID	                Don't analyze
                             Timestamp	        Don't analyze
-                            Scale	        Histogram of 1-5 Ranks
+                            Scale	            Histogram of 1-5 Ranks
                             Open-Ended	        Don't analyze
-                            Multiple Choice	Response Frequency Histogram
-                            Top 5	        Response Frequency Histogram of Top 5 in List
-                            Top 5 (Other)	If Other Selected in Top 5, replace Other Text with this.
+                            Multiple Choice	    Response Frequency Histogram
+                            Top 5	            Response Frequency Histogram of Top 5 in List
+                            Top 5 (Other)	    If Other Selected in Top 5, replace Other Text with this.
                             Choose 10	        Response Frequency Histogram
-                            Ignore	        Ignore
+                            Ignore	            Ignore
                             Choose 3	        Response Frequency Histogram
-                            Boolean	        Histogram
+                            Boolean	            Histogram
                             Zip Code	        Greater Boston Map with Frequency Shading
-                            Integer	        Histogram
-                            Name	        Don't analyze
-                            Email	        Don't analyze
+                            Integer	            Histogram
+                            Name	            Don't analyze
+                            Email	            Don't analyze
                             Reach Out	        Don't analyze
 
 API Key Requirement
