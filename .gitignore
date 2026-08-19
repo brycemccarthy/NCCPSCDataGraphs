@@ -363,3 +363,4 @@ MigrationBackup/
 FodyWeavers.xsd
 /Inputs
 /.env
+/NCCPSCDataGraphs.pyproj
